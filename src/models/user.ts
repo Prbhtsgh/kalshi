@@ -27,3 +27,16 @@ export const findByUsername = async (
     );
     return result.rows[0];
 };
+
+export const findByUserId = async (
+    db: Pool | PoolClient,
+    id: number
+) => {
+    const result = await db.query(
+        `SELECT id, username, email, is_admin, created_at
+        FROM users
+        WHERE id = $1`,
+        [id]
+    );
+    return result.rows[0];
+};
