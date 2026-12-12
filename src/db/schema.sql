@@ -34,13 +34,42 @@ CREATE TABLE markets (
 );
 
 CREATE TABLE orders (
-
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    market_id INTEGER NOT NULL REFERENCES markets(id),
+    side side NOT NULL,
+    price_cents INTEGER NOT NULL CHECK (price_cents BETWEEN 1 AND 99),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    remaining_quantity INTEGER NOT NULL CHECK (remaining_quantity BETWEEN 0 AND quantity),
+    status order_status NOT NULL DEFAULT 'open',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK ((status = 'filed') = (remaining_quantity = 0))
 );
+
+CREATE INDEX orders_book_idx ON orders (market_id, side, price_cents DESC, id) WHERE status = 'open';
+CREATE INDEX orders_user_idx ON orders (user_id);
 
 CREATE TABLE trades (
-
+    id GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    market_id INTEGER NOT NULL REFERENCES markets(id),
+    yes_order_id INTEGER NOT NULL REFERENCES orders(id),
+    no_order_id INTEGER NOT NULL REFERENCES orders(id),
+    yes_price_cents INTEGER NOT NULL CHECK (yes_price_cents BETWEEN 1 AND 99),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (yes_order_id <> no_order_id)
 );
+
+CREATE INDEX trades_market_idx ON trades (market_id, id DESC);
+CREATE INDEX trades_yes_order_idx ON trades (yes_order_id);
+CREATE INDEX trades_no_order_idx ON trades (no_order_id);
 
 CREATE TABLE positions (
-
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    market_id INTEGER NOT NULL REFERENCES markets(id),
+    yes_quantity INTEGER NOT NULL DEFAULT 0 CHECK (yes_quantity >= 0),
+    no_quantity INTEGER NOT NULL DEFAULT 0 CHECK (no_quantity >= 0),
+    PRIMARY KEY (user_id, market_id)
 );
+
+CREATE INDEX positions_market_idx ON positions (market_id);
