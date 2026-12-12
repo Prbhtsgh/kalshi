@@ -81,7 +81,7 @@ CREATE TYPE transaction_type AS ENUM ('deposit', 'order_hold', 'order_release', 
 CREATE TABLE wallet_transactions (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id),
-    type transactions_type NOT NULL,
+    type transaction_type NOT NULL,
     available_change_cents INTEGER NOT NULL DEFAULT 0,
     held_change_cents INTEGER NOT NULL DEFAULT 0,
     order_id INTEGER REFERENCES orders(id),
