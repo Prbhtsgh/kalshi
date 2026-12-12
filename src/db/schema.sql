@@ -3,13 +3,13 @@ CREATE TABLE users (
     username VARCHAR(15) NOT NULL UNIQUE,
     email VARCHAR (254) NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    is_admin BOOLEAN DEFAULT FALSE,
+    is_admin BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE wallets (
     user_id INTEGER PRIMARY KEY REFERENCES users(id),
-    available_cents INTEGER NOT NULL DEFAULT 0 CHECK (avilable_cents >= 0),
+    available_cents INTEGER NOT NULL DEFAULT 0 CHECK (available_cents >= 0),
     held_cents INTEGER NOT NULL DEFAULT 0 CHECK (held_cents >= 0)
 );
 
@@ -33,6 +33,8 @@ CREATE TABLE markets (
     )
 );
 
+CREATE TYPE order_status AS ENUM ('open', 'filled', 'cancelled');
+
 CREATE TABLE orders (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id),
@@ -43,14 +45,14 @@ CREATE TABLE orders (
     remaining_quantity INTEGER NOT NULL CHECK (remaining_quantity BETWEEN 0 AND quantity),
     status order_status NOT NULL DEFAULT 'open',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CHECK ((status = 'filed') = (remaining_quantity = 0))
+    CHECK ((status = 'filled') = (remaining_quantity = 0))
 );
 
 CREATE INDEX orders_book_idx ON orders (market_id, side, price_cents DESC, id) WHERE status = 'open';
 CREATE INDEX orders_user_idx ON orders (user_id);
 
 CREATE TABLE trades (
-    id GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     market_id INTEGER NOT NULL REFERENCES markets(id),
     yes_order_id INTEGER NOT NULL REFERENCES orders(id),
     no_order_id INTEGER NOT NULL REFERENCES orders(id),
