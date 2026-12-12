@@ -75,3 +75,20 @@ CREATE TABLE positions (
 );
 
 CREATE INDEX positions_market_idx ON positions (market_id);
+
+CREATE TYPE transaction_type AS ENUM ('deposit', 'order_hold', 'order_release', 'trade', 'payout');
+
+CREATE TABLE wallet_transactions (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    type transactions_type NOT NULL,
+    available_change_cents INTEGER NOT NULL DEFAULT 0,
+    held_change_cents INTEGER NOT NULL DEFAULT 0,
+    order_id INTEGER REFERENCES orders(id),
+    trade_id INTEGER REFERENCES trades(id),
+    market_id INTEGER REFERENCES markets(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (available_change_cents <> 0 OR held_change_cents <> 0)
+);
+
+CREATE INDEX wallet_transactions_user_idx ON wallet_transactions (user_id, id DESC);
