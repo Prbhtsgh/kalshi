@@ -76,5 +76,37 @@ export const findTransactionsByUserId = async(
         [userId, cursor, limit + 1]
     );
     return result.rows;
+};
+
+export const holdCents = async (
+    db: Pool |  PoolClient,
+    userId: number,
+    cents: number
+) => {
+    const result = await db.query(
+        `UPDATE wallets
+        SET available_cents = available_cents - $2,
+        held_cents = held_cents + $2
+        WHERE user_id = $1
+        RETURNING available_cents, held_cents`,
+        [userId, cents]
+    );
+    return result.rows[0];
+};
+
+export const releaseCents = async (
+    db: Pool | PoolClient,
+    userId: number,
+    cents: number
+) => {
+    const result = await db.query(
+        `UPDATE wallets
+        SET available_cents = available_cents + $2,
+        held_cents = held_cents - $2
+        WHERE user_id = $1
+        RETURNING available_cents, held_cents`,
+        [userId, cents]
+    );
+    return result.rows[0];
 }
 
