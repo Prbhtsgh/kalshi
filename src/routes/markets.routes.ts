@@ -2,18 +2,12 @@ import {Router} from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.ts";
 import { requireAdmin } from "../middlewares/admin.middleware.ts";
 import {createMarket, listMarkets, getMarket} from "../services/market.service.ts";
+import {parseId} from "../utils/parseId.ts";
+import { getOrderBook } from "../services/order.service.ts";
 
 const router = Router();
 const STATUSES = ["open", "closed", "settled"] as const;
 type MarketStatus = (typeof STATUSES)[number];
-
-const parseId = (value: string) => {
-    const id = Number(value);
-    if(!Number.isInteger(id) || id < 1 || id > 2500000000){
-        return null;
-    }
-    return id;
-};
 
 router.post("/", verifyJWT, requireAdmin, async (req, res) => {
     const {question, description, closes_at} = req.body ?? {};
@@ -56,5 +50,14 @@ router.get("/:id", async(req, res) => {
     const market = await getMarket(id);
     return res.status(200).json({market});
 });
+
+router.get("/:id/orderbook", async(req, res) => {
+    const id = parseId(req.params.id);
+    if(id === null){
+        return res.status(400).json({message: "Invalid market id"});
+    }
+    const book = await getOrderBook(id);
+    return res.status(200).json(book);
+})
 
 export default router;
