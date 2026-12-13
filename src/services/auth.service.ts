@@ -41,4 +41,4 @@ export const login = async (username: string, password: string) => {
     }
 
     return jwt.sign({id: user.id}, secret, {expiresIn: "1d"});
-}
+};
