@@ -59,3 +59,21 @@ export const findMarketForShare = async (
 export const lockMarketBook = async(db: PoolClient, marketId: number) => {
     await db.query(`SELECT pg_advisory_xact_lock($1)`, [marketId]);
 };
+
+export const findMarketForUpdate = async (db: PoolClient, id: number) => {
+    const result = await db.query(`SELECT * FROM markets WHERE id = $1 FOR UPDATE`, [id]);
+    return result.rows[0];
+};
+
+export const setMarketClosed = async (db: PoolClient, id: number) => {
+    await db.query(`UPDATE markets SET status = 'closed' WHERE id = $1`, [id]);
+};
+
+export const setMarketSettled = async (db: PoolClient, id: number, result: "yes" | "no") => {
+    await db.query(
+        `SELECT markets
+        SET status = 'settled', result = $2, settled_at = NOW()
+        WHERE id = $1`,
+        [id, result]
+    );
+}
