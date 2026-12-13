@@ -37,7 +37,7 @@ export const lockOrderById = async (
     return result.rows[0];
 };
 
-export const findOrderByUser = async (
+export const findOrdersByUser = async (
     db: Pool | PoolClient,
     userId: number,
     marketId: number | null,

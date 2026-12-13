@@ -42,4 +42,15 @@ export const findMarketById = async (
         [id]
     );
     return result.rows[0];
-}
+};
+
+export const findMarketForShare = async (
+    db: PoolClient,
+    id: number
+) => {
+    const result = await db.query(
+        `SELECT * FROM markets WHERE id = $1 FOR SHARE`,
+        [id]
+    );
+    return result.rows[0];
+};
