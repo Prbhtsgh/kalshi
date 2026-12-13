@@ -6,6 +6,7 @@ import {parseId} from "../utils/parseId.ts";
 import { getOrderBook } from "../services/order.service.ts";
 import { findTradesByMarket } from "../models/trade.ts";
 import { pool } from "../db/index.ts";
+import { closeMarket, settleMarket } from "../services/settlement.service.ts";
 
 const router = Router();
 const STATUSES = ["open", "closed", "settled"] as const;
@@ -71,5 +72,27 @@ router.get("/:id/trades", async(req, res) => {
     const trades = await findTradesByMarket(pool, id);
     return res.status(200).json({trades});
 });
+
+router.post("/:id/close", verifyJWT, requireAdmin, async (req, res) => {
+    const id = parseId(req.params.id);
+    if(id === null){
+        return res.status(400).json({message: "Invalid market id"});
+    }
+    const cancelled = await closeMarket(id);
+    return res.status(200).json({message: "Market closed", cancelled_orders: cancelled});
+});
+
+router.post("/:id/settle", verifyJWT, requireAdmin, async(req, res) => {
+    const id = parseId(req.params.id);
+    if(id === null){
+        return res.status(400).json({message: "Invalid market id"})
+    }
+    const { result } = req.body ?? {};
+    if(result !== "yes" && result !== "no"){
+        return res.status(400).json({message: "result must be a yes or no"});
+    }
+    const settled = await settleMarket(id, result);
+    return res.status(200).json({message: "Market settled", ...settled});
+})
 
 export default router;
