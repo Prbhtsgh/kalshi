@@ -19,11 +19,21 @@ router.post("/signup", async (req, res) => {
         return res.status(400).json({message: "Email can be at most 254 characters"});
     }
     if(password.length < 8){
-        return res.status(400).json({message: "Passwor must be at least 8 characters"});
+        return res.status(400).json({message: "Password must be at least 8 characters"});
     }
 
     const user = await signup(username, email, password);
     return res.status(201).json({message: "User created", user});
+});
+
+router.post("/login", async (req, res) => {
+    const {username, password} = req.body ?? {};
+    if(typeof username !== "string" || typeof password !== "string" || !username || !password){
+        return res.status(400).json({message: "Username and password are required"});
+    }
+
+    const token = await login(username, password);
+    return res.status(200).json({message: "Login successful", token});
 });
 
 export default router;
