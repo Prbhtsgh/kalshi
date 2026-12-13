@@ -115,3 +115,15 @@ export const fillOrder = async(
     );
     return result.rows[0];
 };
+
+export const findOpenOrdersByMarket = async (
+    db: PoolClient, marketId: number
+) => {
+    const result = await db.query(
+        `SELECT * FROM orders
+        WHERE market_id = $1 AND status = 'open'
+        FOR UPDATE`,
+        [marketId]
+    );
+    return result.rows;
+};
