@@ -58,6 +58,6 @@ router.get("/:id/orderbook", async(req, res) => {
     }
     const book = await getOrderBook(id);
     return res.status(200).json(book);
-})
+});
 
 export default router;
