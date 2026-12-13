@@ -85,14 +85,14 @@ router.post("/:id/close", verifyJWT, requireAdmin, async (req, res) => {
 router.post("/:id/settle", verifyJWT, requireAdmin, async(req, res) => {
     const id = parseId(req.params.id);
     if(id === null){
-        return res.status(400).json({message: "Invalid market id"})
+        return res.status(400).json({message: "Invalid market id"});
     }
     const { result } = req.body ?? {};
     if(result !== "yes" && result !== "no"){
-        return res.status(400).json({message: "result must be a yes or no"});
+        return res.status(400).json({message: "result must be yes or no"});
     }
     const settled = await settleMarket(id, result);
     return res.status(200).json({message: "Market settled", ...settled});
-})
+});
 
 export default router;
