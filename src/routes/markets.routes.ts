@@ -4,6 +4,8 @@ import { requireAdmin } from "../middlewares/admin.middleware.ts";
 import {createMarket, listMarkets, getMarket} from "../services/market.service.ts";
 import {parseId} from "../utils/parseId.ts";
 import { getOrderBook } from "../services/order.service.ts";
+import { findTradesByMarket } from "../models/trade.ts";
+import { pool } from "../db/index.ts";
 
 const router = Router();
 const STATUSES = ["open", "closed", "settled"] as const;
@@ -58,6 +60,16 @@ router.get("/:id/orderbook", async(req, res) => {
     }
     const book = await getOrderBook(id);
     return res.status(200).json(book);
+});
+
+router.get("/:id/trades", async(req, res) => {
+    const id = parseId(req.params.id);
+    if (id === null){
+        return res.status(400).json({message: "Invalid market id"});
+    }
+    await getMarket(id);
+    const trades = await findTradesByMarket(pool, id);
+    return res.status(200).json({trades});
 });
 
 export default router;
