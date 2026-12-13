@@ -30,4 +30,15 @@ export const findPositionsByUser = async (db: Pool | PoolClient, userId: number)
         [userId]
     );
     return result.rows;
-}
+};
+
+export const findPositionsByMarket = async(db: PoolClient, marketId: number) => {
+    const result = await db.query(
+        `SELECT user_id, yes_quantity, no_quantity
+        FROM positions
+        WHERE market_id = $1
+        FOR UPDATE`,
+        [marketId]
+    );
+    return result.rows;
+};
