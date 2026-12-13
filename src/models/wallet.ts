@@ -55,7 +55,7 @@ export const createWalletTransaction = async(
         (user_id, type, available_change_cents, held_change_cents, order_id, trade_id, market_id)
         VALUES ($1, $2, $3, $4, $5, $6, $7)
         RETURNING id, type, available_change_cents, held_change_cents, order_id, trade_id, market_id, created_at`,
-        [userId, type, availableChange, heldChange, refs.ordersId ?? null, refs.marketId ?? null]
+        [userId, type, availableChange, heldChange, refs.ordersId ?? null, refs.tradeId ?? null, refs.marketId ?? null]
     );
     return results.rows[0];
 };
