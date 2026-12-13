@@ -11,4 +11,5 @@ export const createWallet = async (
         [userId]
     );
     return result.rows[0];
-}
+};
+

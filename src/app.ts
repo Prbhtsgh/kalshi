@@ -1,5 +1,6 @@
 import express from "express";
 import type {Request, Response, NextFunction} from "express";
+import { AppError } from "./utils/AppError.ts";
 import authRouter from "./routes/auth.routes.ts";
 import marketRouter from "./routes/markets.routes.ts";
 import ordersRouter from "./routes/orders.routes.ts";
@@ -22,6 +23,9 @@ app.use((_req: Request, res: Response) => {
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     if(err.type === "entity.parse.failed"){
         return res.status(400).json({message: "Invalid JSON"});
+    }
+    if(err instanceof AppError){
+        return res.status(err.status).json({message: "err.message"});
     }
     console.error(err);
     return res.status(500).json({message: "Something went wrong"});
