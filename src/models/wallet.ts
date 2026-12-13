@@ -108,5 +108,22 @@ export const releaseCents = async (
         [userId, cents]
     );
     return result.rows[0];
-}
+};
+
+export const spendHeld = async (
+    db: Pool | PoolClient,
+    userId: number,
+    heldCents: number,
+    refundCents: number
+) => {
+    const result = await db.query(
+        `UPDATE wallets
+        SET held_cents = held_cents - $2,
+        available_cents = available_cents + $3
+        WHERE user_id = $1
+        RETURNING available_cents, held_cents`,
+        [userId, heldCents, refundCents]
+    );
+    return result.rows[0];
+};
 

@@ -80,4 +80,38 @@ export const getOrderBook = async(
         [marketId]
     );
     return result.rows;
-}
+};
+
+export const findMatchingOrders = async (
+    db: PoolClient,
+    marketId: number,
+    side: Side,
+    minPrice: number
+) => {
+    const result = await db.query(
+        `SELECT id, user_id, price_cents, remaining_quantity
+        FROM orders
+        WHERE market_id = $1 AND side = $2 AND status = 'open' AND price_cents >= $3
+        ORDER BY price_cents DESC, id ASC
+        FOR UPDATE`,
+        [marketId, side, minPrice]
+    );
+    return result.rows;
+};
+
+export const fillOrder = async(
+    db: PoolClient,
+    id: number,
+    quantity: number
+) => {
+    const result = await db.query(
+        `UPDATE orders
+        SET remaining_quantity = remaining_quantity - $2,
+        status = CASE WHEN remaining_quantity - $2 = 0
+        THEN 'filled'::order_status ELSE status END
+        WHERE id = $1
+        RETURNING *`,
+        [id, quantity]
+    );
+    return result.rows[0];
+};

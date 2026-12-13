@@ -1,3 +1,4 @@
+import e from "express";
 import type {Pool, PoolClient} from "pg";
 import type { StringMappingType } from "typescript/unstable/sync";
 
@@ -53,4 +54,8 @@ export const findMarketForShare = async (
         [id]
     );
     return result.rows[0];
+};
+
+export const lockMarketBook = async(db: PoolClient, marketId: number) => {
+    await db.query(`SELECT pg_advisory_xact_lock($1)`, [marketId]);
 };
