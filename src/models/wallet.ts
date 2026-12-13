@@ -60,3 +60,21 @@ export const createWalletTransaction = async(
     return results.rows[0];
 };
 
+export const findTransactionsByUserId = async(
+    db: Pool | PoolClient,
+    userId: number,
+    limit: number,
+    cursor: number | null
+) => {
+    const result = await db.query(
+        `SELECT id, type, available_change_cents, held_change_cents, order_id, trade_id, market_id, created_at
+        FROM wallet_transactions
+        WHERE user_id = $1
+        AND ($2::int IS NULL OR id < $2)
+        ORDER BY id DESC
+        LIMIT $3`,
+        [userId, cursor, limit + 1]
+    );
+    return result.rows;
+}
+
