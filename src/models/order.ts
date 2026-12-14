@@ -1,4 +1,3 @@
-import e from "express";
 import type {Pool, PoolClient} from "pg";
 
 type Side = "yes" | "no";
