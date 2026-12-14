@@ -26,7 +26,7 @@ export const findMarkets = async(
 ) => {
     const result = await db.query(
         `SELECT id, question, status, result, closes_at
-        FROM market
+        FROM markets
         WHERE ($1::market_status IS NULL OR status = $1)
         ORDER BY id DESC`,
         [status]
