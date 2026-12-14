@@ -25,7 +25,7 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
         return res.status(400).json({message: "Invalid JSON"});
     }
     if(err instanceof AppError){
-        return res.status(err.status).json({message: "err.message"});
+        return res.status(err.status).json({message: err.message});
     }
     console.error(err);
     return res.status(500).json({message: "Something went wrong"});
