@@ -24,7 +24,7 @@ export const findPositionsByUser = async (db: Pool | PoolClient, userId: number)
         `SELECT p.market_id, m.question, m.status AS market_status, m.result,
         p.yes_quantity, p.no_quantity
         FROM positions p
-        JOIN markets m ON m.id = p.market.id
+        JOIN markets m ON m.id = p.market_id
         WHERE p.user_id = $1
         ORDER BY p.market_id DESC`,
         [userId]
