@@ -33,7 +33,7 @@ router.post("/", async(req, res) => {
 router.get("/", async(req, res) => {
     const {market_id, status} = req.query;
     let marketId: number | null = null;
-    if (marketId !== undefined){
+    if (market_id !== undefined){
         marketId = parseId(market_id);
         if(marketId === null){
             return res.status(400).json({message: "Invalid market id"});
