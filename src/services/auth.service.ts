@@ -15,7 +15,7 @@ export const signup = async (username: string, email: string, password: string) 
         });
     } catch(err: any){
         if(err.code === "23505"){
-            if(err.constraint === "user_username_key"){
+            if(err.constraint === "users_username_key"){
                 throw new AppError(409, "Username already taken");
             }
             if(err.constraint === "users_email_key"){
