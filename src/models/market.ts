@@ -1,6 +1,4 @@
-import e from "express";
 import type {Pool, PoolClient} from "pg";
-import type { StringMappingType } from "typescript/unstable/sync";
 
 type MarketStatus = "open" | "closed" | "settled";
 

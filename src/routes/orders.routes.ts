@@ -2,7 +2,6 @@ import {Router} from "express";
 import {verifyJWT} from "../middlewares/auth.middleware.ts";
 import {placeOrder, cancelOrder, getOrder, listOrders} from "../services/order.service.ts";
 import {parseId} from "../utils/parseId.ts";
-import { releaseCents } from "../models/wallet";
 
 const router = Router();
 router.use(verifyJWT);
