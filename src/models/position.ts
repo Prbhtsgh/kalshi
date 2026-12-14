@@ -12,7 +12,7 @@ export const addPosition = async (
         `INSERT INTO positions (user_id, market_id, ${column})
         VALUES ($1, $2, $3)
         ON CONFLICT (user_id, market_id)
-        DO UPDATE SET ${column} = positions.${column} + EXCLUDED/${column}
+        DO UPDATE SET ${column} = positions.${column} + EXCLUDED.${column}
         RETURNING *`,
         [userId, marketId, quantity]
     );
