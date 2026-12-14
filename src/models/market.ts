@@ -71,7 +71,7 @@ export const setMarketClosed = async (db: PoolClient, id: number) => {
 
 export const setMarketSettled = async (db: PoolClient, id: number, result: "yes" | "no") => {
     await db.query(
-        `SELECT markets
+        `UPDATE markets
         SET status = 'settled', result = $2, settled_at = NOW()
         WHERE id = $1`,
         [id, result]
