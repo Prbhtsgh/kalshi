@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import {pool, withTransaction} from "../db/index.ts";
 import { findMarketForShare, lockMarketBook } from "../models/market";
 import {createOrder, lockOrderById, cancelOrder as markCancelled,
@@ -7,13 +8,28 @@ import {createOrder, lockOrderById, cancelOrder as markCancelled,
 } from "../models/order.ts";
 import { createTrade } from "../models/trade.ts";
 import { addPosition } from "../models/position.ts";
-import { computeFills } from "./matching.ts";
+import { computeFills } from "./matching.service.ts";
 import { holdCents, releaseCents, createWalletTransaction, spendHeld } from "../models/wallet.ts";
 import { getMarket } from "./market.service.ts";
 import { AppError } from "../utils/AppError.ts";
 
 type Side = "yes" | "no";
 type OrderStatus = "open" | "filled" | "cancelled";
+
+export const releaseOrder = async(
+    client: PoolClient,
+    order: { id: number, user_id: number, price_cents: number, remaining_quantity: number},
+    marketId: number
+) => {
+    const released = order.remaining_quantity * order.price_cents;
+    await markCancelled(client, order.id);
+    await releaseCents(client, order.user_id, released);
+    await createWalletTransaction(client, order.user_id, "order_release", released, -released, {
+        orderId: order.id,
+        marketId,
+    });
+    return released;
+};
 
 export const placeOrder = async (
     userId: number,
@@ -54,14 +70,14 @@ export const placeOrder = async (
 
         const otherSide = side === "yes" ? "no" : "yes";
         const resting = await findMatchingOrders(client, marketId, otherSide, 100 - priceCents);
-        const {fills} = computeFills(priceCents, quantity, resting);
+        const { fills, selfCrossed } = computeFills(userId, priceCents, quantity, resting);
+
+        for(const own of selfCrossed){
+            await releaseOrder(client, own, marketId);
+        }
 
         const trades = [];
         for(const fill of fills){
-            if(fill.resting.user_id === userId){
-                throw new AppError(409, "Order would match your own order");
-            }
-
             const yesOrderId = side === "yes" ? order.id : fill.resting.id;
             const noOrderId = side === "yes" ? fill.resting.id : order.id;
             const yesPrice = side === "yes" ? fill.incomingPrice : fill.restingPrice;
@@ -93,7 +109,7 @@ export const placeOrder = async (
             trades.push({id: trade.id, price_cents: fill.incomingPrice, quantity: fill.quantity});
         }
         const updated = await findOrderById(client, order.id);
-        return {order: updated, trades};
+        return {order: updated, trades, self_trade_cancelled: selfCrossed.map((o) => o.id)};
     });
 };
 
@@ -107,13 +123,7 @@ export const cancelOrder = async (userId: number, orderId: number) => {
             throw new AppError(409, "Order is not open");
         }
 
-        const released = order.remaining_quantity * order.price_cents;
-        await markCancelled(client, orderId);
-        await releaseCents(client, userId, released);
-        await createWalletTransaction(client, userId, "order_release", released, -released, {
-            orderId, marketId: order.market_id,
-        });
-        return released;
+        return releaseOrder(client, order, order.market_id);
     });
 };
 

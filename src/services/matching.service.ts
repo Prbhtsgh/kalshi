@@ -12,13 +12,19 @@ export type Fill = {
     incomingPrice: number;
 };
 
-export const computeFills = (incomingPrice: number, incomingQuantity: number, resting: RestingOrder[]) => {
+export const computeFills = (incomingUserId: number, incomingPrice: number, incomingQuantity: number, resting: RestingOrder[]) => {
     const fills: Fill[] = [];
+    const selfCrossed: RestingOrder[] = [];
     let remaining = incomingQuantity;
 
     for(const order of resting){
         if(remaining === 0) break;
         if(order.price_cents + incomingPrice < 100) break;
+
+        if(order.user_id === incomingUserId){
+            selfCrossed.push(order);
+            continue;
+        }
 
         const quantity = Math.min(remaining, order.remaining_quantity);
         fills.push({
@@ -28,5 +34,5 @@ export const computeFills = (incomingPrice: number, incomingQuantity: number, re
         });
         remaining -= quantity;
     }
-    return { fills, remaining };
+    return { fills, remaining, selfCrossed };
 };
