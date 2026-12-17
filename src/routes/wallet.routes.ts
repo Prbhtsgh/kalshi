@@ -1,6 +1,7 @@
 import {Router} from "express";
 import { verifyJWT } from "../middlewares/auth.middleware";
 import { getWallet, deposit, listTransactions } from "../services/wallet.service";
+import { AppError } from "../utils/AppError";
 const router = Router();
 
 router.use(verifyJWT);
@@ -14,7 +15,7 @@ router.post("/deposit", async (req, res) => {
     const {amount_cents} = req.body ?? {};
 
     if(!Number.isInteger(amount_cents) || amount_cents < 1 || amount_cents > 100000){
-        return res.status(400).json({message: "amount_cents must be a whole number from 1 to 100000",});
+        throw new AppError(400, "amount_cents must be a whole number from 1 to 100000");
     }
 
     const wallet = await deposit(res.locals.userId, amount_cents);
@@ -28,7 +29,7 @@ router.get("/transactions", async(req, res) => {
     if(limitParam !== undefined){
         limit = Number(limitParam);
         if(!Number.isInteger(limit) || limit < 1 || limit > 50){
-            return res.status(400).json({message: "Invalid limit"});
+            throw new AppError(400, "Invalid limit");
         }
     }
 
@@ -36,7 +37,7 @@ router.get("/transactions", async(req, res) => {
     if(cursorParam !== undefined){
         cursor = Number(cursorParam);
         if(!Number.isInteger(cursor) || cursor < 1){
-            return res.status(400).json({message: "Invalid cursor"});
+            throw new AppError(400, "Invalid cursor");
         }
     }
 
