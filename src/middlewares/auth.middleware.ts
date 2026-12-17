@@ -18,14 +18,16 @@ export const verifyJWT = async(req: Request, res: Response, next: NextFunction) 
         throw new AppError(500, "Something went wrong");
     }
 
+    let payload: string | JwtPayload;
     try{
-        const payload = jwt.verify(token, secret) as string | JwtPayload;
-        if(typeof payload === "string" || typeof payload.id !== "number"){
-            throw new AppError(401, "Invalid token");
-        }
-        res.locals.userId = payload.id;
-        next();
+        payload = jwt.verify(token, secret);
     } catch {
         throw new AppError(401, "Invalid or expired token");
     }
+    if(typeof payload === "string" || typeof payload.id !== "number"){
+        throw new AppError(401, "Invalid token");
+    }
+
+    res.locals.userId = payload.id;
+    next();
 };

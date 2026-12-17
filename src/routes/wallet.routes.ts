@@ -1,7 +1,7 @@
 import {Router} from "express";
 import { verifyJWT } from "../middlewares/auth.middleware";
 import { getWallet, deposit, listTransactions } from "../services/wallet.service";
-import { AppError } from "../utils/AppError";
+import { AppError } from "../utils/AppError.ts";
 const router = Router();
 
 router.use(verifyJWT);

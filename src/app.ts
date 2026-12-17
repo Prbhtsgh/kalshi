@@ -14,10 +14,10 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/markets", marketRouter);
 app.use("/api/v1/orders", ordersRouter);
 app.use("/api/v1/positions", positionRouter);
-app.use("/api/v1/wallets", walletRouter);
+app.use("/api/v1/wallet", walletRouter);
 
 app.use((_req: Request, res: Response) => {
-    res.status(404).json({message: "Route not found"});
+    throw new AppError(404, "Route not found");
 });
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

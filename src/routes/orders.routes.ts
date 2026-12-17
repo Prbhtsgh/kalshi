@@ -15,7 +15,7 @@ router.post("/", async(req, res) => {
 
     const marketId = parseId(market_id);
     if(marketId === null){
-        throw new AppError(400, "Invalid market Id");
+        throw new AppError(400, "Invalid market id");
     }
     if(side !== "yes" && side !== "no"){
         throw new AppError(400, "side must be yes or no");
