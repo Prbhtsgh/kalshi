@@ -95,6 +95,7 @@ src/
 - **Markets can't close mid-order.** Orders lock the market with `FOR SHARE`, and closing needs `FOR UPDATE`.
 - **Settlement pays out exactly once.** The market row is locked and its status checked before paying.
 - **Money adds up.** Every balance change is recorded in `wallet_transactions`, and total balances always equal total deposits plus or minus settled gains and losses.
+- **Self-trade prevention: cancel resting.** If a new order would match one of the same user's own resting orders, that resting order is cancelled and its held money released. Matching continues against other users' orders, so valid fills still happen. Own orders the new order never reaches are left alone. The cancelled ids are returned as `self_trade_cancelled`.
 
 ## Getting Started
 
